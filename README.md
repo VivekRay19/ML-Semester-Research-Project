@@ -1,6 +1,6 @@
 # ML-Semester-Research-Project
 
-Literature Audit — Component D
+## Literature Audit — Component D
 
 Semester Research Project | Principles of Machine Learning | Component D: The Literature Audit
 
@@ -20,9 +20,11 @@ For every qualifying paper, the audit captures:
 - Number of outcome events where available
 - Class prevalence
 - Number of classifiers compared
+- Total number of classifiers evaluated
 - Declared winning classifier
 - Winner's reported performance
 - Runner-up performance
+- Metric used for the winner/runner-up comparison
 - Validation/testing protocol
 - Whether testing or statistical uncertainty was reported
 - Whether the comparative claim appeared in the abstract
@@ -32,14 +34,18 @@ For every qualifying paper, the audit captures:
 
 | Category | Count |
 |---|---:|
-| Qualifying papers | 20 |
-| Rejected/excluded papers documented | 5 |
-| Total papers currently documented | 25 |
+| Qualifying papers | 40 |
+| Rejected/excluded papers documented | 7 |
+| Total papers screened and documented | 47 |
 
-The workbook is organized into two sheets:
+The repository contains:
 
-- **20 qualifying papers** — papers that passed the current screening criteria.
+- **40 qualifying papers** — papers that passed the current screening criteria.
+- **10 agreement-check papers** — independently coded papers provided by the professor, maintained as a separate file.
 - **Rejection Tally** — papers screened but excluded, together with the rejection taxonomy.
+- **Screening Insights** — recurring methodological and screening issues identified during the audit.
+
+The main research workbook also contains supporting worksheets for the audit.
 
 Important: These counts represent the current working dataset and form part of the planned 400-paper literature audit. The dataset is expected to grow as screening continues.
 
@@ -69,9 +75,9 @@ The study must report enough information to identify the sample size used for th
 
 ### Publication eligibility
 
-The study must be in English and published in the project's defined date window (currently 2019 or later in the working screening process).
+The study must be in English and published in the project's defined date window (2019 or later).
 
-## Handling borderline cases
+## Handling Borderline Cases
 
 The audit does not silently assume missing information.
 
@@ -84,7 +90,7 @@ This is intentional: the audit is designed to preserve uncertainty rather than m
 | Field | Description |
 |---|---|
 | Paper No. | Internal sequential identifier |
-| paper_id | Identifier used when available |
+| paper_id | Identifier assigned to each paper |
 | citation | Full bibliographic citation |
 | doi_or_url | DOI or source URL used to access the paper |
 | sample_size | Sample size used for the relevant model analysis |
@@ -98,6 +104,8 @@ This is intentional: the audit is designed to preserve uncertainty rather than m
 | test_reported | Whether testing/uncertainty/statistical comparison information was reported |
 | claim_in_abstract | Whether the comparative claim was explicitly present in the abstract |
 | notes | Screening decisions, ambiguities, discrepancies, and methodological observations |
+| n_classifiers_total | Every distinct classifier evaluated anywhere in the paper, including supplementary material |
+| gap_metric | Metric used for the winner and runner-up comparison, such as AUC, accuracy, F1, or another metric |
 
 ## Examples of Important Audit Cases
 
@@ -113,7 +121,7 @@ Some studies begin with one cohort size but use a smaller population after exclu
 
 ### Missing runner-up information
 
-Some papers clearly identify a winner but do not report the exact score of the runner-up. In these cases, the runner-up field is recorded as not reported rather than estimated.
+Some papers clearly identify a winner but do not report the exact score of the runner-up. In these cases, the runner-up field is recorded as NR rather than estimated.
 
 ### Excluded single-classifier studies
 
@@ -125,7 +133,7 @@ Studies whose primary purpose is to compare algorithms or benchmark datasets rat
 
 ## Rejection Log
 
-The Rejection Tally sheet currently documents five excluded papers.
+The Rejection Tally documents seven excluded papers.
 
 To make exclusions reproducible, rejected papers are assigned a standardized primary rejection taxonomy rather than using ad-hoc descriptions.
 
@@ -136,8 +144,10 @@ Current rejection taxonomy categories include:
 - Insufficient classifier comparison
 - No unique winner
 - Incompatible comparison design
+- Required outcome information unavailable for complete coding
+- Required comparative score unavailable
 
-The taxonomy is intended to make exclusion decisions consistent as screening continues and to distinguish different types of eligibility failure.
+The taxonomy is intended to make exclusion decisions consistent and to distinguish different types of eligibility failure.
 
 Keeping rejected papers is important because it makes the screening process auditable rather than showing only the papers that survived.
 
@@ -147,11 +157,12 @@ The screening process revealed several recurring issues that were important when
 
 | Screening insight | What we found |
 |---|---|
-| Unique-winner problem | Some papers compare several models but do not clearly establish one unique best model. |
-| Metric inconsistency | A paper can call one model "best" while another model has a higher value on an individual metric. |
-| Validation heterogeneity | Papers use different strategies: hold-out splits, k-fold CV, repeated CV, external validation, bootstrapping, etc. |
-| Sample-size variation | The included studies range from very small clinical cohorts to datasets with more than 100,000 patients. |
-| Winner-verification problem | The stated winner sometimes requires checking the full comparative results rather than relying only on the abstract or conclusion. |
+| Unique-winner problem | Some papers report ties for the highest score or do not establish one unique best model. In such cases, record ties explicitly rather than forcing a unique winner. |
+| Metric inconsistency | A model identified as “best” by the authors may not have the highest value on every metric. Winner and runner-up scores must be compared using the same metric and evaluation set. |
+| Validation heterogeneity | Papers use different evaluation strategies, including hold-out splits, k-fold cross-validation, external validation and bootstrap resampling. These methods should be recorded accurately and not treated as interchangeable. |
+| Sample-size variation | The initial cohort, final analytic sample, training set and test set may differ. Record the sample size relevant to the model comparison and explain exclusions or separate validation cohorts in the notes. |
+| Winner-verification problem | The abstract alone may not establish the winner or runner-up. Check the full comparative results tables and supplementary material where available. If a value cannot be confirmed, record NR rather than infer it. |
+| Classifier-count ambiguity | Some studies report a different number of model approaches in the methods than the number shown in their comparative results table. Count distinct evaluated models consistently and document ambiguous cases. |
 
 ## Winner Consistency Audit
 
@@ -161,28 +172,26 @@ This was important because a paper's narrative conclusion does not always corres
 
 This check also helped distinguish genuine winner selection from situations where the paper reported multiple metrics, different validation settings, or conflicting performance values.
 
-One example is a study in which Random Forest is identified as the preferred model in the paper's conclusion, while other classifiers have higher reported test-set AUC values. The discrepancy is preserved in the dataset rather than being hidden or manually resolved.
-
 ## Audit Workflow
 
 The intended workflow is:
 
-Literature search
-      ↓
-Initial screening
-      ↓
-Apply inclusion/exclusion criteria
-      ↓
-Full-text access
-      ↓
-Extract standardized fields
-      ↓
-Record ambiguities
-      ↓
-Quality-control / agreement check
-      ↓
-Final literature-audit dataset
-      ↓
+Literature search  
+↓  
+Initial screening  
+↓  
+Apply inclusion/exclusion criteria  
+↓  
+Full-text access  
+↓  
+Extract standardized fields  
+↓  
+Record ambiguities  
+↓  
+Quality-control / agreement check  
+↓  
+Final literature-audit dataset  
+↓  
 Map published sample sizes to the project's power surface
 
 The spreadsheet is therefore an audit dataset, not merely a bibliography.
@@ -195,12 +204,14 @@ The overall research design investigates whether small samples can make classifi
 
 The literature audit contributes the real-world quantities needed to compare published practice with the project's simulation results, particularly:
 
-- sample size
-- number of classifiers
-- class prevalence
-- winner/runner-up performance gap
-- validation protocol
-- uncertainty/statistical testing practices
+- Sample size
+- Number of classifiers
+- Total number of classifiers evaluated
+- Class prevalence
+- Winner/runner-up performance gap
+- Metric used for the comparison
+- Validation protocol
+- Uncertainty/statistical testing practices
 
 The eventual goal is to determine how frequently published classifier comparisons resemble regions of the project's simulated setting where winner selection may be unreliable.
 
@@ -223,11 +234,13 @@ Reported values are preserved as published. Derived quantities, such as prevalen
 
 Phase: Literature Audit / Component D
 
-Current qualifying papers: 20
+Current qualifying papers: 40
 
-Current documented exclusions: 5
+Current documented exclusions: 7
 
-Status: Ongoing — dataset will continue to expand during the literature-screening stage.
+Agreement-check papers: 10
+
+Status: Ongoing — the initial 40-paper dataset and agreement check have been prepared, and the literature audit will continue to expand during the screening stage.
 
 ## Reproducibility and Transparency
 
@@ -252,7 +265,7 @@ Vivek Ray
 
 Course: Principles of Machine Learning
 
-Component: Week 1 — Component D: The Literature Audit
+Component: Week 2 — Component D: The Literature Audit
 
 Group: Group 3
 
